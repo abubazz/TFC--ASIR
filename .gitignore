@@ -1,0 +1,45 @@
+# ─── Volúmenes de datos persistentes ──────────────
+# No subir los datos generados en tiempo de ejecución.
+logs/
+chroma_data/
+ollama_data/
+influxdb-data/
+grafana-data/
+
+# ─── Archivos generados en runtime ────────────────
+html/ai_status.txt
+
+# ─── Python ───────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+
+# ─── Editores e IDEs ──────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── Sistema operativo ────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Secretos y credenciales ──────────────────────
+# Nunca subir claves ni tokens al repositorio.
+*.key
+*.pem
+*.env
+.env
+.env.local
+deepwatch_key
+deepwatch_key.pub
+
+# ─── Docker ───────────────────────────────────────
+# Archivos de override locales que no deben compartirse.
+docker-compose.override.yml

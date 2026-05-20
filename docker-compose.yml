@@ -1,0 +1,203 @@
+services:
+
+  # 1. Base de Datos (Telemetría de la sonda)
+  influxdb:
+    image: influxdb:latest
+    container_name: influxdb
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+    ports:
+      - "127.0.0.1:8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    networks:
+      - deepwatch-net
+
+  # 2. Panel de Control (Visualización)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+  #  ports:
+  #    - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - deepwatch-net
+    depends_on:
+      - influxdb
+
+  # 3. Inteligencia Artificial (Llama 3 con RTX 5090)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+      - OLLAMA_KEEP_ALIVE=24h
+    #ports:
+    #  - "11434:11434"
+    volumes:
+      - ./ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - deepwatch-net
+
+  # 4. Base vectorial (Memoria del RAG)
+  chromadb:
+    image: chromadb/chroma:0.6.3
+    container_name: chromadb
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    #ports:
+    #  - "8000:8000"
+    volumes:
+      - ./chroma_data:/chroma/chroma
+    networks:
+      - deepwatch-net
+
+  # 5. Front-End (Dashboard de DeepWatch)
+  frontend:
+    image: nginx:alpine
+    container_name: deepwatch-frontend
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx_conf/default.conf:/etc/nginx/conf.d/default.conf:ro   # ← AÑADIR
+      - ./html:/usr/share/nginx/html
+    networks:
+      - deepwatch-net
+
+  # 6. Túnel de Cloudflare (Acceso público al dashboard)
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: deepwatch-tunnel
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+    command: tunnel run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - deepwatch-net
+    depends_on:
+      - frontend
+      - grafana
+
+  # 7. Cerebro de IA con RAG (consume métricas, recupera contexto y consulta a Llama 3)
+  ai_brain_v2:
+    build: ./ai_brain_v2
+    container_name: ai_brain_v2
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
+      - INFLUXDB_ORG=deepwatch_org
+      - INFLUXDB_BUCKET=network_telemetry
+      - INFLUXDB_URL=http://influxdb:8086
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=llama3
+      - EMBED_MODEL=nomic-embed-text
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - AI_STATUS_FILE=/data/html/ai_status.txt
+      - LOG_DIR=/data/logs
+      - IA_INTERVALO=5
+      - RAG_TOP_K=3
+    volumes:
+      - ./html:/data/html
+      - ./logs:/data/logs
+    networks:
+      - deepwatch-net
+    depends_on:
+      - influxdb
+      - ollama
+      - chromadb
+
+  # 8. Monitor de hardware (CPU, RAM, GPU, TCP, red del host i9)
+  monitor_hw:
+    build: ./monitor_hw
+    container_name: monitor_hw
+    restart: always
+    network_mode: host
+    pid: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      - TZ=Europe/Madrid
+      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
+      - INFLUXDB_ORG=deepwatch_org
+      - INFLUXDB_BUCKET=network_telemetry
+      - INFLUXDB_URL=http://localhost:8086
+      - LOG_DIR=/data/logs
+    volumes:
+      - ./logs:/data/logs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    depends_on:
+      - influxdb
+
+  # 9. API de ejecución de tests (lanza ataques al i3 vía SSH)
+  test_runner:
+    build: ./test_runner
+    container_name: test_runner
+    restart: always
+    #ports:
+     # - "5000:5000"   # solo para debug local; en producción se accede vía Cloudflare
+    environment:
+      - TZ=Europe/Madrid
+      - SSH_HOST=192.168.1.51
+      - SSH_USER=jacktfg
+      - SSH_KEY_PATH=/keys/deepwatch_key
+      - SSH_PORT=22
+      - API_TOKEN=${API_TOKEN}
+      - TESTS_DIR=/home/jacktfg/tfg_sonda/tests
+    volumes:
+      # Montamos la clave SSH como solo lectura
+      - /home/tfg2026/.ssh/deepwatch_key:/keys/deepwatch_key:ro
+
+    networks:
+      - deepwatch-net
+
+  # 10. Servidor iperf3 (para el test de saturación de banda)
+  iperf3:
+    image: mlabbe/iperf3
+    container_name: iperf3_server
+    restart: always
+    command: ["-s"]
+    ports:
+      - "5201:5201/tcp"
+      - "5201:5201/udp"
+    environment:
+      - TZ=Europe/Madrid
+
+
+networks:
+  deepwatch-net:
+    driver: bridge
+
+volumes:
+  influxdb-data:
+  grafana-data:
