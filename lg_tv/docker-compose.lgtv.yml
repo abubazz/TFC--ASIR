@@ -1,0 +1,15 @@
+# DNS antipublicidad para la TV LG.
+# Uso (desde la raíz del repo):
+#   docker compose -f docker-compose.yml -f lg_tv/docker-compose.lgtv.yml up -d adblock_dns
+# Requisito: el puerto 53 libre en el host (en Ubuntu: DNSStubListener=no en
+# /etc/systemd/resolved.conf y `systemctl restart systemd-resolved`).
+services:
+  adblock_dns:
+    build: ./lg_tv/adblock_dns
+    container_name: lg-adblock-dns
+    restart: always
+    environment:
+      - TZ=Europe/Madrid
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"

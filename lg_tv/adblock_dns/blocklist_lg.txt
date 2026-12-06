@@ -1,0 +1,30 @@
+# ─── Publicidad, recomendaciones y telemetría de LG webOS ──────────────
+# Cada línea bloquea el dominio y TODOS sus subdominios.
+# Si alguna función deja de ir, comenta la línea y reinicia el contenedor.
+
+# Anuncios LG (banners del Home, anuncios en apps nativas)
+lgsmartad.com
+lgad.cjpowercast.com
+# Recomendaciones / contenido patrocinado del Home
+lgrecommends.lgappstv.com
+rdx2.lgtvsdp.com
+# Telemetría y "información de visualización"
+ngfts.lge.com
+aic-ngfts.lge.com
+homeprv.lge.com
+lgtvonline.lge.com
+smartshare.lgtvsdp.com
+# ACR (reconocimiento de lo que ves) — Alphonso / LG Ad Solutions
+alphonso.tv
+lgads.tv
+# Redes publicitarias genéricas usadas por apps de la TV
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+app-measurement.com
+samba.tv
+
+# ─── NO bloquear (rompen la TV) ────────────────────────────────────────
+# snu.lge.com        -> actualizaciones de firmware
+# lgappstv.com       -> tienda de apps (salvo el subdominio de arriba)
+# lgtvsdp.com        -> servicios base del Home (salvo los de arriba)

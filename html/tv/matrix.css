@@ -1,0 +1,23 @@
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
+  font-family: "Courier New", "DejaVu Sans Mono", monospace; color: #00ff41; }
+#rain { position: fixed; inset: 0; z-index: 0; }
+#ui { position: relative; z-index: 1; height: 100%; box-sizing: border-box;
+  padding: 70px 110px; display: flex; flex-direction: column; }
+header { display: flex; align-items: baseline; gap: 40px;
+  text-shadow: 0 0 12px #00ff41; }
+#clock { font-size: 120px; font-weight: bold; letter-spacing: 6px; }
+#date { font-size: 34px; opacity: .8; text-transform: uppercase; }
+#wake { font-size: 38px; margin: 24px 0 50px; min-height: 48px; color: #b8ffc8; }
+#wake::after { content: "█"; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+#grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px; }
+.tile { background: rgba(0, 20, 0, .72); border: 2px solid #0a5f1e; height: 150px;
+  display: flex; align-items: center; justify-content: center; font-size: 34px;
+  letter-spacing: 4px; transition: transform .12s, box-shadow .12s, background .12s; }
+.tile.focus { border-color: #00ff41; background: rgba(0, 60, 10, .85); color: #fff;
+  box-shadow: 0 0 30px #00ff41, inset 0 0 20px rgba(0, 255, 65, .35);
+  transform: scale(1.07); text-shadow: 0 0 10px #00ff41; }
+footer { margin-top: auto; display: flex; justify-content: space-between;
+  background: rgba(0, 0, 0, .8); padding: 12px 18px; border-top: 1px solid #0a5f1e;
+  font-size: 26px; opacity: .85; }
+.hint { opacity: .6; }

@@ -1,0 +1,13 @@
+{
+  "id": "com.deepwatch.matrix",
+  "version": "1.0.0",
+  "vendor": "DeepWatch TFC",
+  "type": "web",
+  "main": "index.html",
+  "title": "Matrix",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "bgColor": "#000000",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

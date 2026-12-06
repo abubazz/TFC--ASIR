@@ -28,6 +28,9 @@ DeepWatch es un sistema de monitorización de red en tiempo real que combina:
 - test_runner (API Flask con paramiko SSH)
 - iperf3 (servidor de tests de saturación)
 
+Módulo opcional: [`lg_tv/`](lg_tv/README.md) — detección y control de la TV LG,
+DNS antipublicidad e interfaz Matrix para webOS.
+
 ## Requisitos
 
 ### Servidor central

@@ -43,3 +43,7 @@ deepwatch_key.pub
 # ─── Docker ───────────────────────────────────────
 # Archivos de override locales que no deben compartirse.
 docker-compose.override.yml
+
+# ─── TV LG ─────────────────────────────────────────
+.lgtv_key.json
+*.ipk
